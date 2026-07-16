@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Azure;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
@@ -41,7 +42,27 @@ public class AddPedalFunction
 
         request ??= new AddPedalRequest();
 
-        var result = _pedalService.AddPedal(request);
+        PedalCreationResult result;
+
+        try
+        {
+            result = await _pedalService.AddPedal(request, req.HttpContext.RequestAborted);
+        }
+        catch (RequestFailedException ex)
+        {
+            _logger.LogError(
+                ex,
+                "Storage operation failed while adding pedal {Brand} {Model}",
+                request.Brand,
+                request.Model);
+
+            return new ObjectResult(new ValidationErrorResponse
+            {
+                Error = "An unexpected error occurred while saving the pedal.",
+                Details = Array.Empty<string>()
+            })
+            { StatusCode = StatusCodes.Status500InternalServerError };
+        }
 
         if (!result.IsSuccess)
         {

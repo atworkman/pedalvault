@@ -667,7 +667,7 @@ Persist pedals using an Azure storage service.
 
 ### V3
 
-Retrieve pedals by ID and list the collection.
+Retrieve persisted pedals using `GET /api/pedals` and `GET /api/pedals/{id}`. Return `404 Not Found` when a pedal does not exist.
 
 ### V4
 

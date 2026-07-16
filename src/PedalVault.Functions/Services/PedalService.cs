@@ -4,7 +4,14 @@ namespace PedalVault.Functions.Services;
 
 public class PedalService : IPedalService
 {
-    public PedalCreationResult AddPedal(AddPedalRequest request)
+    private readonly IPedalRepository _pedalRepository;
+
+    public PedalService(IPedalRepository pedalRepository)
+    {
+        _pedalRepository = pedalRepository;
+    }
+
+    public async Task<PedalCreationResult> AddPedal(AddPedalRequest request, CancellationToken cancellationToken)
     {
         var validationErrors = Validate(request);
         if (validationErrors.Count > 0)
@@ -27,8 +34,20 @@ public class PedalService : IPedalService
             Status = "Added"
         };
 
+        await _pedalRepository.AddAsync(pedal, cancellationToken);
+
         return PedalCreationResult.Success(pedal);
     }
+
+    public async Task<IReadOnlyList<Pedal>> GetAllPedals(CancellationToken cancellationToken)
+    {
+        var pedals = await _pedalRepository.GetAllAsync(cancellationToken);
+
+        return pedals.OrderByDescending(pedal => pedal.DateAdded).ToList();
+    }
+
+    public Task<Pedal?> GetPedalById(Guid id, CancellationToken cancellationToken) =>
+        _pedalRepository.GetByIdAsync(id, cancellationToken);
 
     private static IReadOnlyList<string> Validate(AddPedalRequest request)
     {

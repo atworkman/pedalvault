@@ -4,5 +4,9 @@ namespace PedalVault.Functions.Services;
 
 public interface IPedalService
 {
-    PedalCreationResult AddPedal(AddPedalRequest request);
+    Task<PedalCreationResult> AddPedal(AddPedalRequest request, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Pedal>> GetAllPedals(CancellationToken cancellationToken);
+
+    Task<Pedal?> GetPedalById(Guid id, CancellationToken cancellationToken);
 }
