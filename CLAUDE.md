@@ -671,7 +671,8 @@ Retrieve persisted pedals using `GET /api/pedals` and `GET /api/pedals/{id}`. Re
 
 ### V4
 
-Upload and store pedal photos.
+Upload and store photos for existing pedals using Azure Blob Storage. Associate uploaded photos with pedals and store blob metadata.
+
 
 ### V5
 
